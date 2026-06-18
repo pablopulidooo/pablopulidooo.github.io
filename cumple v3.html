@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎂 ¡Feliz Cumpleaños!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:     #07080f;
+      --card:   #161928;
+      --border: #2a2f4a;
+      --gold:   #f6c94e;
+      --purple: #9b6dff;
+      --teal:   #3dd6c8;
+      --pink:   #ff6eb4;
+      --cream:  #f0eaff;
+      --muted:  #7a7da0;
+    }
+
+    html { height: 100%; }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 4vw, 28px);
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 20% 20%, #9b6dff1a 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 80%, #ff6eb41a 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 50%, #f6c94e0d 0%, transparent 60%);
+      font-family: 'Quicksand', sans-serif;
+      overflow: hidden;
+    }
+
+    /* ── Stars ── */
+    #stars { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .star {
+      position: absolute; border-radius: 50%; background: #fff;
+      animation: twinkle ease-in-out infinite;
+    }
+    @keyframes twinkle { 0%,100%{opacity:.08} 50%{opacity:.9} }
+
+    /* ── Floaters ── */
+    #floaters { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .floater { position: absolute; animation: floatUp linear infinite; opacity: 0; }
+    @keyframes floatUp {
+      0%  { transform: translateY(0) rotate(0deg);       opacity: .65; }
+      100%{ transform: translateY(-110vh) rotate(360deg); opacity: 0;   }
+    }
+
+    .glass-card {
+      position: relative;
+      z-index: 10;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: clamp(14px, 4vw, 24px);
+      padding: clamp(24px, 6vw, 44px) clamp(20px, 6vw, 40px);
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      box-shadow:
+        0 0 0 1px #ffffff06 inset,
+        0 0 60px #9b6dff1a,
+        0 20px 60px #00000066;
+    }
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 10%; right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #ffffff22, transparent);
+      pointer-events: none;
+    }
+
+    .phase { display: none; flex-direction: column; align-items: center; gap: clamp(14px, 4vw, 22px); }
+    .phase.active { display: flex; }
+
+    /* ── FASE 0: PIN ── */
+    .lock-emoji {
+      font-size: clamp(2.4rem, 10vw, 3.8rem);
+      animation: float 2.8s ease-in-out infinite;
+    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+    .lock-title {
+      font-family: 'Righteous', cursive;
+      font-size: clamp(.78rem, 2.6vw, .95rem);
+      color: var(--muted);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .pin-dots { display: flex; gap: clamp(10px, 3.5vw, 18px); }
+    .pin-dot {
+      width: clamp(12px, 3.8vw, 17px);
+      height: clamp(12px, 3.8vw, 17px);
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      transition: background .18s, border-color .18s, transform .18s;
+    }
+    .pin-dot.filled { background: var(--gold); border-color: var(--gold); transform: scale(1.2); }
+
+    .pin-hint {
+      font-size: clamp(.7rem, 2.3vw, .82rem);
+      color: var(--muted);
+      letter-spacing: .06em;
+      text-align: center;
+    }
+
+    .pin-error {
+      color: var(--pink);
+      font-size: clamp(.72rem, 2.4vw, .85rem);
+      min-height: 1.3em;
+      text-align: center;
+    }
+    .shake { animation: shake .35s ease-in-out; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(6px, 2.2vw, 12px);
+      width: 100%;
+    }
+    .key {
+      background: #ffffff08;
+      border: 1px solid var(--border);
+      border-radius: clamp(8px, 2.5vw, 12px);
+      color: var(--cream);
+      font-family: 'Righteous', cursive;
+      font-size: clamp(1.05rem, 4vw, 1.4rem);
+      padding: clamp(13px, 3.5vw, 19px) 0;
+      cursor: pointer;
+      text-align: center;
+      transition: background .14s, transform .1s, border-color .14s;
+      -webkit-tap-highlight-color: transparent;
+      width: 100%;
+    }
+    .key:hover, .key:focus  { background: #ffffff14; border-color: var(--purple); outline: none; }
+    .key:active { transform: scale(.9); background: #ffffff20; }
+    .key.del  { font-size: clamp(.7rem, 2.2vw, .88rem); color: var(--muted); font-family: 'Quicksand', sans-serif; }
+    .key.void { visibility: hidden; pointer-events: none; }
+
+    /* ── FASE 1: Carta ── */
+    .cake-emoji {
+      font-size: clamp(2.8rem, 11vw, 4.2rem);
+      display: block;
+      text-align: center;
+      animation: wiggle 1.2s ease-in-out infinite;
+    }
+    @keyframes wiggle { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-8deg)} 75%{transform:rotate(8deg)} }
+
+    .letter-title {
+      font-family: 'Righteous', cursive;
+      font-size: clamp(1.35rem, 5.5vw, 2rem);
+      color: var(--gold);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .divider {
+      width: 100%;
+      position: relative;
+      border: none;
+      margin: 2px 0;
+    }
+    .divider::before { content:''; display:block; border-top: 1px solid var(--border); }
+    .divider::after {
+      content: '🎂';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--card);
+      padding: 0 10px;
+      font-size: .85rem;
+    }
+
+    .letter-body {
+      color: #b8b0d0;
+      font-size: clamp(.85rem, 2.7vw, 1rem);
+      line-height: 2;
+      text-align: center;
+    }
+    .letter-body strong { color: var(--cream); }
+    .letter-body em     { color: var(--gold); font-style: normal; }
+
+    /* Líneas de la carta con animación de aparición */
+    .letter-line {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeInLine .6s ease forwards;
+    }
+    .letter-line:nth-child(1)  { animation-delay: .1s; }
+    .letter-line:nth-child(2)  { animation-delay: .4s; }
+    .letter-line:nth-child(3)  { animation-delay: .7s; }
+    .letter-line:nth-child(4)  { animation-delay: 1s; }
+    .letter-line:nth-child(5)  { animation-delay: 1.3s; }
+    .letter-line:nth-child(6)  { animation-delay: 1.6s; }
+    .letter-line:nth-child(7)  { animation-delay: 1.9s; }
+    .letter-line:nth-child(8)  { animation-delay: 2.2s; }
+    @keyframes fadeInLine {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .firma {
+      font-family: 'Righteous', cursive;
+      font-size: clamp(.9rem, 3vw, 1.15rem);
+      color: var(--teal);
+      text-align: right;
+      width: 100%;
+      opacity: 0;
+      animation: fadeInLine .6s ease forwards;
+      animation-delay: 2.6s;
+    }
+  </style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div id="floaters"></div>
+
+<div class="glass-card">
+
+  <!-- ═══ FASE 0: PIN ═══ -->
+  <div class="phase active" id="phase0">
+    <span class="lock-emoji">🎁</span>
+    <p class="lock-title">Feliz Cumpleaños Ani </p>
+
+    <div class="pin-dots">
+      <div class="pin-dot" id="d0"></div>
+      <div class="pin-dot" id="d1"></div>
+      <div class="pin-dot" id="d2"></div>
+      <div class="pin-dot" id="d3"></div>
+    </div>
+
+    <p class="pin-hint">💡día y mes</p>
+    <p class="pin-error" id="pinError">&nbsp;</p>
+
+    <div class="keypad">
+      <button class="key" onclick="pressKey('1')">1</button>
+      <button class="key" onclick="pressKey('2')">2</button>
+      <button class="key" onclick="pressKey('3')">3</button>
+      <button class="key" onclick="pressKey('4')">4</button>
+      <button class="key" onclick="pressKey('5')">5</button>
+      <button class="key" onclick="pressKey('6')">6</button>
+      <button class="key" onclick="pressKey('7')">7</button>
+      <button class="key" onclick="pressKey('8')">8</button>
+      <button class="key" onclick="pressKey('9')">9</button>
+      <button class="key void"></button>
+      <button class="key" onclick="pressKey('0')">0</button>
+      <button class="key del" onclick="deleteKey()">⌫ Borrar</button>
+    </div>
+  </div>
+
+  <!-- ═══ FASE 1: Carta (solo mensaje, sin botones) ═══ -->
+  <div class="phase" id="phase1">
+    <span class="cake-emoji">🎂</span>
+    <h2 class="letter-title"></h2>
+    <div class="divider"></div>
+
+    <div class="letter-body">
+      <p class="letter-line">
+        1,2,3 Estan son las mañanitas que 
+        cantaba el rey david a las muchachas
+        bonitas se las cantamos haci .<br>
+        <strong>Feliz Cumple Ani</strong> 🌟
+      </p>
+      <p class="letter-line">
+        Pues que te puedo decir ani,<br>
+        en este tiempo que te llevo conociendo
+        te me hiciste una persona super <em>increible</em>. 🌍
+      </p>
+      <p class="letter-line">
+        Espero que sigas cumpliendo muchos años mas<br>
+        y sigue siendo alegre haci como tu solo sabes ser<br>
+        
+        espero que todos tus sueños se cumplan hoy y siempre 🎈
+      </p>
+      <p class="letter-line">
+        Sabes que ahi estamos para lo que ocupes<br>
+        aunque sea minima la cosa <br>
+        y espero te guste este regalo jajajaja.
+      </p>
+      <p class="letter-line">
+        No es como lo espereba pero fue echo 
+        con <em>cariño</em> jajajaja
+      </p>
+      <p class="letter-line">
+        <strong>¡Feliz cumpleaños! 🎉🎂🎊</strong>
+      </p>
+    </div>
+
+    <div class="divider"></div>
+    <p class="firma">Con todo el cariño y respeto del mundo &#9825;</p>
+  </div>
+
+</div>
+
+<script>
+  /* ── Stars ── */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = .5 + Math.random() * 2.2;
+    Object.assign(s.style, {
+      width: sz+'px', height: sz+'px',
+      left: Math.random()*100+'vw', top: Math.random()*100+'vh',
+      animationDuration: (2+Math.random()*5)+'s',
+      animationDelay: (Math.random()*5)+'s'
+    });
+    starsEl.appendChild(s);
+  }
+
+  /* ── Floaters ── */
+  const floaterEl = document.getElementById('floaters');
+  ['🎈','🎉','✨','🌟','🎊','🥳','🎁','⭐'].forEach((e, i) => {
+    const f = document.createElement('span');
+    f.className = 'floater'; f.textContent = e;
+    const dur = 9 + Math.random() * 10;
+    Object.assign(f.style, {
+      left: (i*12 + Math.random()*10)+'vw',
+      bottom: '-40px',
+      fontSize: (.6+Math.random()*.9)+'rem',
+      animationDuration: dur+'s',
+      animationDelay: (Math.random()*-18)+'s'
+    });
+    floaterEl.appendChild(f);
+  });
+
+  /* ── PIN ── */
+  // ← Cambia aquí el código (día+mes del cumpleaños, ej. 2306 = 23 de junio)
+  const SECRET = '1806';
+  let pin = '';
+
+  function pressKey(k) {
+    if (pin.length >= 4) return;
+    pin += k;
+    document.getElementById('d'+(pin.length-1)).classList.add('filled');
+    if (pin.length === 4) setTimeout(checkPin, 280);
+  }
+
+  function deleteKey() {
+    if (!pin.length) return;
+    document.getElementById('d'+(pin.length-1)).classList.remove('filled');
+    pin = pin.slice(0,-1);
+    document.getElementById('pinError').innerHTML = '&nbsp;';
+  }
+
+  function checkPin() {
+    if (pin === SECRET) {
+      goPhase('phase1');
+      confetti();
+    } else {
+      const err = document.getElementById('pinError');
+      err.textContent = '✗ Código incorrecto, ¡sigue intentando! 🎂';
+      err.classList.remove('shake');
+      void err.offsetWidth;
+      err.classList.add('shake');
+      setTimeout(() => {
+        pin = '';
+        document.querySelectorAll('.pin-dot').forEach(d => d.classList.remove('filled'));
+        err.innerHTML = '&nbsp;';
+      }, 1100);
+    }
+  }
+
+  /* ── Fases ── */
+  function goPhase(id) {
+    document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  /* ── Confetti al abrir la carta ── */
+  function confetti() {
+    const cols = ['#f6c94e','#9b6dff','#ff6eb4','#3dd6c8','#fff','#60a5fa','#ff8c42'];
+    for (let i = 0; i < 160; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        Object.assign(el.style, {
+          position: 'fixed',
+          top: '-12px',
+          pointerEvents: 'none',
+          left: Math.random()*100+'vw',
+          width: (5+Math.random()*10)+'px',
+          height: (5+Math.random()*10)+'px',
+          background: cols[Math.floor(Math.random()*cols.length)],
+          borderRadius: Math.random()>.5?'50%':'2px',
+          animation: `confFall ${1.3+Math.random()*2}s linear forwards`,
+          animationDelay: (Math.random()*.5)+'s'
+        });
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+      }, i*20);
+    }
+  }
+
+  /* ── Keyframe para confetti ── */
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = `@keyframes confFall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }`;
+  document.head.appendChild(styleSheet);
+</script>
+
+</body>
+</html>
